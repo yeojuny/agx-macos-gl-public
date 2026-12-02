@@ -1,0 +1,22 @@
+# Appended in a temporary copy of the pinned Mesa source, after prog_asahi_clc.
+# agx_helpers.h, included by the vertex output pass, uses the kernel header.
+offline_kernels = custom_target(
+  input: libagx_spv,
+  output: ['libagx_shaders.h', 'libagx_shaders.c'],
+  command: [prog_asahi_clc, '@INPUT@', '@OUTPUT0@', '@OUTPUT1@'],
+)
+
+executable(
+  'agx-offline-gl',
+  'agx-offline-gl.c',
+  '../layout/formats.c',
+  '../lib/agx_nir_lower_tilebuffer.c',
+  '../lib/agx_nir_lower_uvs.c',
+  '../lib/agx_tilebuffer.c',
+  offline_kernels[0],
+  include_directories: [inc_asahi, inc_include, inc_src],
+  dependencies: [idep_agx_pack, idep_vtn, idep_nir, idep_mesautil],
+  link_with: [libasahi_compiler, libagx2_disasm],
+  c_args: [no_override_init_args],
+  build_by_default: false,
+)
