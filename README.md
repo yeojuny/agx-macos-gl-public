@@ -7,13 +7,19 @@ An experimental Mesa/Asahi research project. This public snapshot includes the o
 | Evidence | Status |
 | --- | --- |
 | M1 Ultra device identification through Mesa EGL | Verified on Apple M1 Ultra, macOS build 26C5056a |
-| Mesa Gallium compute shader preparation on M1 Ultra | Verified: 48 bytes of AGX2 code, matching the offline result; not submitted |
+| Mesa Gallium compute shader preparation on M1 Ultra | Verified: 48-byte control and 316-byte preamble fixture both matched their offline reference byte for byte; neither was submitted |
 | Public Metal offscreen control | Verified: 4,096 of 4,096 pixels matched on M1 Ultra |
 | Native Mesa same-session data buffer allocation/import and release | Not run: no supported provider is present |
 | Mesa direct command submission, completion and readback | Not verified |
 | OpenGL 4.6 compatibility or game performance | Not verified |
 
-Metal and offline compiler results are independent controls, not evidence of native Mesa GPU execution. The Gallium observation above refers to an internal prototype; the full prototype and private work history are not part of this snapshot.
+Metal and offline compiler results are independent controls, not evidence of native Mesa GPU execution. The Gallium observations above refer to an internal prototype; the full prototype and private work history are not part of this snapshot.
+
+### M1 Ultra preamble check (December 2, 2026)
+
+On an Apple M1 Ultra running macOS build `26C5056a`, the internal Gallium prototype returned exactly 316 bytes for the preamble fixture: a 48-byte main program at byte 0 and a 188-byte preamble at byte 128. The returned bytes matched a separately rebuilt, pinned offline compiler reference (SHA-256 `590400cc537d7895f0eb2f718b1d9d09ea90a6dc189b4239dde7a2d3c58efb2b`). A 315-byte destination was rejected without changing its contents or guard bytes; the getter reported not ready after unbinding.
+
+This validates CPU-side shader preparation and retrieval on the target Mac only. No native GPU buffer allocation, command submission, or GPU readback was exercised by this test.
 
 ## Reproduce the public controls
 
